@@ -14,7 +14,7 @@ from PySide6.QtCore import (
     QVariantAnimation,
     Signal,
 )
-from PySide6.QtGui import QColor, QDesktopServices, QKeySequence, QPainter, QPalette, QPen, QShortcut
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QKeySequence, QPainter, QPalette, QPen, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -42,8 +42,11 @@ from crypto import (
     decrypted_name,
     encrypt_file,
     encrypted_name,
+    looks_encrypted,
 )
 from padlock import DECRYPT_COLOR, ENCRYPT_COLOR, Padlock
+
+ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon.png")
 
 LIGHT = {
     "bg": "#F1F5F4", "card": "#FFFFFF", "ink": "#14211D", "muted": "#56665F",
@@ -652,6 +655,8 @@ class Window(QWidget):
             self.complain("The passwords do not match.", self.confirm)
             return
 
+        if self.encrypting and looks_encrypted(self.filename) and not self.confirm_again():
+            return
         output = (encrypted_name if self.encrypting else decrypted_name)(self.filename)
         overwrite = os.path.lexists(output)
         if overwrite and not self.confirm_overwrite(output):
@@ -678,11 +683,24 @@ class Window(QWidget):
         self.worker.finished.connect(self.finished)
         self.worker.start()
 
+    def confirm_again(self):
+        return self.ask(
+            "Encrypt again?",
+            "This file is already encrypted. Encrypt it again?\n"
+            "You would have to decrypt it twice to get it back.",
+        )
+
     def confirm_overwrite(self, output):
-        answer = QMessageBox.question(
-            self,
+        return self.ask(
             "Replace file?",
             f"{os.path.basename(output)} already exists in this folder. Replace it?",
+        )
+
+    def ask(self, title, text):
+        answer = QMessageBox.question(
+            self,
+            title,
+            text,
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Cancel,
         )
@@ -770,6 +788,7 @@ class Window(QWidget):
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
+    app.setWindowIcon(QIcon(ICON))
     window = Window()
     window.show()
     return app.exec()

@@ -128,6 +128,20 @@ class CryptoTest(unittest.TestCase):
         self.assertEqual(self.files(), ["report.pdf"])
         self.assertEqual(self.read(self.plain), b"data")
 
+    def test_recognises_encrypted_files(self):
+        self.write(self.plain, b"data")
+        self.assertFalse(crypto.looks_encrypted(self.plain))
+        encrypt_file(self.plain, "pw")
+        self.assertTrue(crypto.looks_encrypted(self.enc))
+        os.rename(self.enc, self.plain)
+        self.assertTrue(crypto.looks_encrypted(self.plain))
+
+    def test_encrypting_twice_needs_decrypting_twice(self):
+        self.write(self.plain, b"data")
+        twice = encrypt_file(encrypt_file(self.plain, "one"), "two")
+        self.assertEqual(decrypt_file(decrypt_file(twice, "two"), "one"), self.plain)
+        self.assertEqual(self.read(self.plain), b"data")
+
     def test_bad_inputs(self):
         self.write(self.plain, b"data")
         for path, password in (

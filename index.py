@@ -3,7 +3,7 @@
 import getpass
 import sys
 
-from crypto import CryptoError, OutputExistsError, decrypt_file, encrypt_file
+from crypto import CryptoError, OutputExistsError, decrypt_file, encrypt_file, looks_encrypted
 
 
 def main():
@@ -13,6 +13,12 @@ def main():
         return 1
 
     filename = input("File (.ext): ").strip()
+    if action == "e" and looks_encrypted(filename):
+        answer = input("This file is already encrypted. Encrypt it again? (y/N): ")
+        if answer.strip().lower() != "y":
+            print("Nothing was changed.")
+            return 1
+
     password = getpass.getpass("Password: ")
     if action == "e" and getpass.getpass("Confirm password: ") != password:
         print("\nThe passwords do not match. Nothing was changed.")

@@ -20,6 +20,7 @@ file.pdf.enc  +  correct password  →  file.pdf      (restored)
 - **Argon2id key derivation**: memory-hard, which slows down password guessing on GPUs
 - **Safe writes**: output appears only once it is complete, and the source file is deleted only after that
 - **No accidental overwriting**: both interfaces ask before replacing an existing file
+- **No accidental double encryption**: both interfaces ask before encrypting a `.enc` file again
 - **Password confirmation** when encrypting, so a typo cannot lock you out
 - **Compatible with older files**: files made by the first version of this tool still decrypt
 

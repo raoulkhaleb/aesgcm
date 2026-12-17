@@ -60,6 +60,17 @@ def decrypted_name(filename):
     return filename + ".decrypted"
 
 
+def looks_encrypted(filename):
+    """Whether this tool seems to have made the file. Version 1 files have only their name."""
+    if filename.lower().endswith(EXTENSION):
+        return True
+    try:
+        with open(filename, "rb") as f:
+            return f.read(len(MAGIC_PREFIX)) == MAGIC_PREFIX
+    except OSError:
+        return False
+
+
 def encrypt_file(filename, password, *, overwrite=False, delete_original=True, progress=None):
     """Encrypt filename to filename.enc and return the new path."""
     if not password:

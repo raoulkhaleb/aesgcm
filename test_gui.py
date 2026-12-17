@@ -133,6 +133,19 @@ class GuiTest(unittest.TestCase):
         self.assertIn("not a file", self.window.home_message.text())
         self.assertIsNone(self.window.filename)
 
+    def test_encrypting_an_encrypted_file_asks_first(self):
+        os.rename(self.plain, self.enc)
+        self.window.set_file(self.enc)
+        self.window.padlock.door.click()
+        self.window.password.setText("pw")
+        self.window.confirm.setText("pw")
+        for answer in (False, True):
+            with mock.patch.object(gui.Window, "confirm_again", return_value=answer) as asked:
+                self.window.run_button.click()
+                self.wait_for_worker()
+            asked.assert_called_once()
+            self.assertEqual(os.path.exists(self.enc + ".enc"), answer)
+
     def test_closing_while_running_leaves_no_partial_output(self):
         self.window.set_file(self.plain)
         self.window.password.setText("pw")

@@ -29,14 +29,14 @@ jobs:
           libegl1 libgl1 libdbus-1-3 libfontconfig1 libxkbcommon-x11-0 libxcb-cursor0
           libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0
           libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
-      - run: pip install -r requirements.txt pyinstaller
+      - run: pip install -r requirements.txt pyinstaller pillow
       - run: python -m unittest
       - name: Build (Windows, Linux)
         if: runner.os != 'macOS'
-        run: pyinstaller --onefile --windowed --name AESGCM gui.py
+        run: pyinstaller --onefile --windowed --name AESGCM --icon icon.png --add-data icon.png:. gui.py
       - name: Build (macOS)
         if: runner.os == 'macOS'
-        run: pyinstaller --windowed --name AESGCM gui.py
+        run: pyinstaller --windowed --name AESGCM --icon icon.png --add-data icon.png:. gui.py
       - name: Name the download
         shell: bash
         run: |
