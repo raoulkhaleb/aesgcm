@@ -1,0 +1,65 @@
+# Builds the app for each system and publishes it when a version tag is pushed:
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, file: AESGCM-Windows.exe }
+          - { os: macos-latest, file: AESGCM-macOS.zip }
+          - { os: ubuntu-22.04, file: AESGCM-Linux }
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install Qt system libraries
+        if: runner.os == 'Linux'
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          libegl1 libgl1 libdbus-1-3 libfontconfig1 libxkbcommon-x11-0 libxcb-cursor0
+          libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0
+          libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python -m unittest
+      - name: Build (Windows, Linux)
+        if: runner.os != 'macOS'
+        run: pyinstaller --onefile --windowed --name AESGCM gui.py
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: pyinstaller --windowed --name AESGCM gui.py
+      - name: Name the download
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) mv dist/AESGCM.exe "${{ matrix.file }}" ;;
+            macOS) ditto -c -k --keepParent dist/AESGCM.app "${{ matrix.file }}" ;;
+            Linux) mv dist/AESGCM "${{ matrix.file }}" ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -7,6 +7,8 @@ file.pdf      +  password          →  file.pdf.enc  (original deleted)
 file.pdf.enc  +  correct password  →  file.pdf      (restored)
 ```
 
+![The app choosing a file, entering a password and showing the encrypted file](docs/screenshot.png)
+
 > **There is no password recovery.** If you forget the password, the file cannot be decrypted.
 
 ---
@@ -23,7 +25,21 @@ file.pdf.enc  +  correct password  →  file.pdf      (restored)
 
 ---
 
-## Installation
+## Download
+
+Get the app from the [latest release](https://github.com/raoulkhaleb/aesgcm/releases/latest). You do not need Python.
+
+| System | File | First start |
+|--------|------|-------------|
+| Windows | `AESGCM-Windows.exe` | Double-click it. If Windows shows a blue warning, choose **More info**, then **Run anyway** |
+| macOS (Apple silicon) | `AESGCM-macOS.zip` | Unzip and open it. If macOS blocks it, allow it in **System Settings → Privacy & Security** |
+| Linux (x86-64) | `AESGCM-Linux` | Run `chmod +x AESGCM-Linux`, then `./AESGCM-Linux` |
+
+The warnings appear because the app is not signed with a paid developer certificate.
+
+---
+
+## Run from source
 
 Requires Python 3.10 or newer.
 
@@ -161,4 +177,4 @@ KANOBAYIRE Raoul Khaleb, Technology Innovation Program (TIP)
 
 ## License
 
-MIT License: free to use, modify, and distribute.
+[MIT License](LICENSE): free to use, modify, and distribute.
